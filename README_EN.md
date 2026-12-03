@@ -39,6 +39,22 @@ DSH  ──MCP──▶  ② plugin (six lines of YAML: which number to dial)
                     └─▶ crash dumps + reports
 ```
 
+### Step 0: install MSBuild and cdb (the bridge calls them)
+
+dsh2vs does not compile or debug by itself — it shells out to two programs you already have or can install:
+
+| Tool | Used for | Where it comes from |
+|---|---|---|
+| `MSBuild.exe` | building the `.sln` | [Visual Studio 2022](https://visualstudio.microsoft.com/downloads/) (or Build Tools for Visual Studio 2022), the "Desktop development with C++" workload |
+| `cdb.exe` | breakpoints, call stacks, locals | [Windows SDK](https://developer.microsoft.com/windows/downloads/windows-sdk/), the **Debugging Tools for Windows** component |
+
+Two things that trip people up:
+
+- When installing the Windows SDK you **must tick Debugging Tools for Windows**, otherwise you get the SDK but no `cdb.exe`.
+- You do not need the full IDE: Build Tools 2022 is enough, as long as the C++ workload is selected.
+
+Self-check: start the bridge and open `http://127.0.0.1:8790/healthz`; `status: ok` with non-empty `cdb` and `msbuild` lines means both are found. If they are not on PATH, point at them with the `DSH2VS_CDB` environment variable or `--Dsh2Vs:MsBuildPath=`.
+
 ### Step 1: start the bridge
 
 **A. Portable build (recommended — no .NET SDK, no git, no compile)**

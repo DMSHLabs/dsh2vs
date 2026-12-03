@@ -38,6 +38,23 @@ DSH  ──MCP──▶  ② 插件（6 行 YAML：告诉 DSH 打哪个号码）
                     └─▶ 崩溃 dump + 报告
 ```
 
+### 第 0 步：装好 MSBuild 和 cdb（桥要调用它们）
+
+dsh2vs 自己不编译也不调试——它调用系统里现成的这两个程序：
+
+| 工具 | 用途 | 从哪来 |
+|---|---|---|
+| `MSBuild.exe` | 编译 `.sln` | [Visual Studio 2022](https://visualstudio.microsoft.com/downloads/)（或 Build Tools for Visual Studio 2022）的「使用 C++ 的桌面开发」工作负载 |
+| `cdb.exe` | 断点、调用栈、变量 | [Windows SDK](https://developer.microsoft.com/windows/downloads/windows-sdk/) 里的 **Debugging Tools for Windows** 组件 |
+
+两个常见的坑：
+
+- 装 Windows SDK 时**必须勾选 Debugging Tools for Windows**，否则只有 SDK 本体、没有 `cdb.exe`。
+- 不想装完整 VS 可以只装 Build Tools 2022，但 C++ 工作负载要选上。
+
+装完自检：启动桥后访问 `http://127.0.0.1:8790/healthz`，`status` 为 `ok` 且 `cdb`、`msbuild` 两行都有值就齐了。
+找不到时用 `DSH2VS_CDB` 环境变量或 `--Dsh2Vs:MsBuildPath=` 参数显式指定。
+
 ### 第 1 步：起桥
 
 **A. 绿色版（推荐：不用装 .NET SDK、不用 git、不用编译）**
