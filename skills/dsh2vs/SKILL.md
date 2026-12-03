@@ -18,18 +18,18 @@ dsh2vs 是一个常驻 MCP 服务，把「加载工程 / 编译 / 调试 / 崩�
 
 如果服务没起：`.\scripts\start.ps1 -Workspace <目录>`（前台）或 `Start-ScheduledTask dsh2vs`（已装常驻任务时）。
 
-## 0.5 启动与自愈架构（2026-11-07 改造，动它之前先读这节）
+## 0.5 启动与自愈架构（2026-11-07 建，2026-12-03 改造，动它之前先读这节）
 
 桥现在不是「裸 dotnet 进程」，而是三层结构，**全部无窗口**：
 
 ```
 计划任务 dsh2vs (登录触发, InteractiveToken)
-  └─ wscript.exe //B serve-hidden.vbs             ← 常驻启动器，Do...Loop
-       └─ dotnet Dsh2Vs.Server.dll --urls :8790   ← 桥本体
+  └─ wscript.exe //B serve-hidden.vbs                    ← 常驻启动器，Do...Loop
+       └─ dotnet bin\Release\net9.0\Dsh2Vs.Server.dll    ← 桥本体（Release）
 
 计划任务 dsh2vs-watchdog (每 15 分钟, InteractiveToken)
-  └─ wscript.exe //B watchdog-hidden.vbs          ← 探活：curl + 启动器存活
-       └─ (仅故障时) powershell repair.ps1        ← 精确杀 dotnet + 重臂任务
+  └─ wscript.exe //B watchdog-hidden.vbs                 ← 探活：curl + 启动器存活
+       └─ (仅故障时) powershell repair.ps1               ← 精确杀 dotnet + 重臂任务
 ```
 
 要点：
@@ -52,6 +52,29 @@ dsh2vs 是一个常驻 MCP 服务，把「加载工程 / 编译 / 调试 / 崩�
 **GC 配置**：`Dsh2Vs.Server.csproj` 里有 `<ServerGarbageCollection>false</ServerGarbageCollection>`。
 这是低频本地服务，Server GC 会按 16 个逻辑核建堆，纯浪费。实测 Workstation GC：Private Bytes 26.8→15.7 MB，线程 25→9。
 rebuild 时 runtimeconfig.json 会自动带上这个设置；手工改过的会被覆盖，**以 csproj 为准**。
+
+**跑哪个构建**：常驻服务用 **Release**（`bin\Release\net9.0\Dsh2Vs.Server.dll`）。Debug 只用于
+`scripts\start.ps1` 手工前台启动并挂调试器。2026-12-03 之前默认跑 Debug，那是历史遗留、已改正；
+判断当前在跑哪个：`Get-CimInstance Win32_Process -Filter "ProcessId=<pid>" | Select-Object -ExpandProperty CommandLine`。
+
+**配置外置**：dotnet 路径、DLL 路径、默认工作区、端口、日志路径与轮转阈值都从
+`scripts\dsh2vs.env` 读（KEY=VALUE，`#` 注释），优先级 **环境变量 > env 文件 > 脚本内置默认值**。
+换机器或换工程只改这个文件，**不要改 serve-hidden.vbs**——它必须是纯 ASCII：WSH 按 ANSI 解析 .vbs，
+写中文注释会让它报「无效的 exit 语句」这类指向注释行的假错误。
+
+改完配置先自检，**不要直接重启任务**：
+
+```powershell
+set DSH2VS_SELFTEST=1 && cscript //nologo D:\Projects\dsh2vs\scripts\serve-hidden.vbs
+```
+
+它会打印解析后的 dotnet / dll / workspace / port / logfile / logmax 后退出，不启动桥。
+
+**重装任务**用 `scripts\install-service.ps1`（2026-12-03 已改为注册 vbs 方案，别再手工 schtasks）：
+`.\scripts\install-service.ps1 -Workspace D:\Projects\Tianyuan4590`，`-Status` 看状态，`-Uninstall` 卸载。
+旧版注册的是「裸 dotnet + 5 分钟 ps1 watchdog」，与当前架构脱节，已修正。
+
+**日志轮转**：`serve.log` 超过 5 MB 自动改名为 `serve.log.1`（只保留一份历史，不再无限增长）。
 
 ## 1. 编译回路（最常用）
 

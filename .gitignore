@@ -428,6 +428,9 @@ FodyWeavers.xsd
 #*.lscache
 
 # dsh2vs
+# artifacts/ and *.log are already covered by the Visual Studio template above; they are
+# repeated here on purpose so the project's intent is readable without scanning that
+# template. samples/**/build/ is ours only.
 artifacts/
 samples/**/build/
 *.log

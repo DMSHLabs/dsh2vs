@@ -1,5 +1,10 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 <#
+.DEPRECATED
+  Superseded on 2026-11-07 by watchdog-hidden.vbs (paired with serve-hidden.vbs); see
+  SKILL.md section 0.5. install-service.ps1 no longer registers this script — it stays in
+  the repository only as a reference for the pre-2026-11 design.
+
 .SYNOPSIS
   Watchdog: starts dsh2vs when /healthz stops answering. Intended for a scheduled task every few minutes.
 #>
