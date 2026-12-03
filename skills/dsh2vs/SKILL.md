@@ -18,6 +18,41 @@ dsh2vs 是一个常驻 MCP 服务，把「加载工程 / 编译 / 调试 / 崩�
 
 如果服务没起：`.\scripts\start.ps1 -Workspace <目录>`（前台）或 `Start-ScheduledTask dsh2vs`（已装常驻任务时）。
 
+## 0.5 启动与自愈架构（2026-11-07 改造，动它之前先读这节）
+
+桥现在不是「裸 dotnet 进程」，而是三层结构，**全部无窗口**：
+
+```
+计划任务 dsh2vs (登录触发, InteractiveToken)
+  └─ wscript.exe //B serve-hidden.vbs             ← 常驻启动器，Do...Loop
+       └─ dotnet Dsh2Vs.Server.dll --urls :8790   ← 桥本体
+
+计划任务 dsh2vs-watchdog (每 15 分钟, InteractiveToken)
+  └─ wscript.exe //B watchdog-hidden.vbs          ← 探活：curl + 启动器存活
+       └─ (仅故障时) powershell repair.ps1        ← 精确杀 dotnet + 重臂任务
+```
+
+要点：
+
+- **自愈是事件驱动的**：`serve-hidden.vbs` 阻塞等 dotnet，dotnet 一退出立刻重启（实测 4.5 秒恢复服务），退避 3→6→12→24→48→60 秒封顶。**不用等 15 分钟的 watchdog**。
+- **watchdog 只做兜底**，查两件事：`/healthz` 返回 200 **且** 存在跑 `serve-hidden.vbs` 的 wscript。
+  只看 healthz 不够——启动器被杀而桥还在跑时，healthz 是通的，但下次桥崩溃就没人拉起来了（这个盲区实测过）。
+- **watchdog 用 `curl.exe` 探活**（206 ms CPU/次），不走 PowerShell（619 ms/次）。PowerShell 只在故障修复时才启动。
+- **repair.ps1 只杀命令行含 `Dsh2Vs.Server.dll` 的 dotnet**，绝不碰机器上其他 dotnet。
+
+手工操作：
+
+| 目的 | 做法 |
+|---|---|
+| 看状态（只读，含进程链/任务/结论） | `D:\Projects\dsh2vs\scripts\status.ps1`，或桌面「dsh2vs 状态」快捷方式 |
+| 手工重启整套 | `powershell -NoProfile -File D:\Projects\dsh2vs\scripts\repair.ps1` |
+| 只重启桥（保留启动器） | 杀掉桥 dotnet，启动器 3 秒内自动拉起 |
+| 日志 | `artifacts\serve.log`（重启循环）、`artifacts\watchdog.log`（探活与修复，`[repair]` 前缀是修复过程） |
+
+**GC 配置**：`Dsh2Vs.Server.csproj` 里有 `<ServerGarbageCollection>false</ServerGarbageCollection>`。
+这是低频本地服务，Server GC 会按 16 个逻辑核建堆，纯浪费。实测 Workstation GC：Private Bytes 26.8→15.7 MB，线程 25→9。
+rebuild 时 runtimeconfig.json 会自动带上这个设置；手工改过的会被覆盖，**以 csproj 为准**。
+
 ## 1. 编译回路（最常用）
 
 ```
@@ -234,4 +269,6 @@ workspace_use    name=zoneserver        # 切换默认
 | `cdb.exe not found` | 装 Windows SDK 的 Debugging Tools，或配 `DSH2VS_CDB` |
 | 工具列表里没有 `mcp__vs__*` | 改完 DSH 配置要**重启会话** |
 | 端口占用 | `--urls http://127.0.0.1:8800`，同时改 DSH 配置 |
-| 服务莫名其妙没了 | 装 `scripts/install-service.ps1`（登录自启 + 5 分钟 watchdog） |
+| 服务莫名其妙没了 | 先跑 `scripts\status.ps1` 看进程链；要修就 `scripts\repair.ps1`（见 0.5 节）。常驻任务现已自带自愈循环，通常不需要手工介入 |
+| 桥频繁重启 / 起不来 | 看 `artifacts\serve.log`：`uptime` 很小说明启动就崩（端口冲突、DLL 缺失、runtimeconfig 坏），退避会拉到 60 秒 |
+| 想确认到底谁在守护 | `Get-CimInstance Win32_Process -Filter "Name='wscript.exe'"` 应看到 `serve-hidden.vbs` 一条 |

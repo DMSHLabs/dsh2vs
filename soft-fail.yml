@@ -1,0 +1,20 @@
+# dsh2vs — optional soft-fail overlay. Opt-in only: the shipped bundle keeps
+# `failOnStartupError: true`, so a bridge that is not running is a loud error rather than silent
+# tool loss. Apply this overlay when DSH has to boot where the bridge cannot run yet — CI, a
+# sandbox, or a machine that has not started Dsh2Vs.Server.exe.
+#
+#   dsh --profile web --patch "%USERPROFILE%\.dsh\profiles\web\node_modules\dsh2vs\soft-fail.yml"
+#
+# or append the single patch entry below to <profile>/cordis.patch.yml yourself. Either way the
+# `mcp__vs__*` tools stay missing until the bridge is up and the session is restarted — the
+# profile, however, boots.
+#
+# A patch replaces `config` wholesale, so the whole config is repeated here on purpose: that is
+# what makes this file work as a standalone overlay.
+- id: dsh2vs
+  name: '@deepseek-ai/dsh-mcp-client'
+  config:
+    serverName: vs
+    transport: streamable-http
+    url: http://127.0.0.1:8790/mcp
+    failOnStartupError: false

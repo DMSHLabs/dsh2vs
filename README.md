@@ -3,6 +3,8 @@
 **[中文](README.md) · [English](README_EN.md)**
 
 [![npm version](https://img.shields.io/npm/v/dsh2vs.svg)](https://www.npmjs.com/package/dsh2vs)
+[![Listed on dsh-plugin.org](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/zh/plugins/aaalzk/dsh2vs)
+[![dsh.so risk](https://cdn.dsh.so/badge/dsh2vs.svg)](https://www.dsh.so/artifact/dsh2vs/?ref=badge)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **让你的 AI 助手（DSH 或任何 MCP 客户端）真正"动手"操作 Visual Studio 的 C++ 工程：加载项目、编译、断点调试、崩溃取证。**
@@ -46,7 +48,7 @@ DSH  ──MCP──▶  ② 插件（6 行 YAML：告诉 DSH 打哪个号码）
 .\Dsh2Vs.Server.exe --Dsh2Vs:WorkspaceRoot=D:\Projects\你的C++工程
 ```
 
-**B. 源码构建（要改代码才需要）**
+**B. 源码构建（要改代码才需要；这条路才需要 .NET 9 SDK）**
 
 ```powershell
 git clone https://github.com/aaalzk/dsh2vs.git
@@ -67,6 +69,9 @@ stdio 模式下 stdout 只走 MCP 协议，日志全部写 stderr，不会污染
 
 ### 第 2 步：接到 DSH
 
+dsh2vs 已收录进 [DSH Plugin 插件市场](https://dsh-plugin.org/zh/plugins/aaalzk/dsh2vs)（收录于 2026-10-29），
+也可以直接在 DSH 的插件中心里搜 `dsh2vs`；两种方式装的都是同一个 npm 包，命令与市场页上那条一致：
+
 ```powershell
 dsh plugin --profile web add dsh2vs
 ```
@@ -77,6 +82,26 @@ dsh plugin --profile web add dsh2vs
 
 > ⚠️ 只装插件、桥没起 → DSH 会**明确报错**（`failOnStartupError: true`），不会静默丢工具。
 > 顺序一定是：先确认 `healthz` 返回 `ok`，再装插件。
+
+> ⚠️ 若你之前手动配过 `serverName: vs` 的 MCP server，先把那一条删掉再装——两个同名服务会互相抢调用。
+
+> **DSH 版本**：dsh2vs 是纯配置型 bundle——只往 profile 里插一行内置的 `@deepseek-ai/dsh-mcp-client`，
+> 不调用 DSH 插件 API。DSH 的兼容性闸门（0.2.x 起就有）只看插件自己声明的 `engines.dsh` 与
+> `@deepseek-ai/dsh-*` peer 依赖；dsh2vs 两者都没有，所以不会被任何版本拦下。0.2.2 新增的可选字段
+> `dsh.bundle.platforms` 我们也没用（不写＝全平台放行）。实测 `dsh 0.2.2-rc.1`（npm `next`）与
+> `0.2.1-rc.5`（`latest`）下 `dsh --profile web --dump-config` 都能正常组合出 `dsh2vs` 行、无 skipped 告警；
+> 工具出不出现只取决于 .NET 桥有没有起来。
+
+> **想让桥没起时也别卡住启动（可选，默认不开）**：默认 `failOnStartupError: true`——桥没起来时 DSH
+> **明确报错**，而不是静默丢工具。如果要在 CI、沙箱或还没装桥的机器上先让 profile 起来，加一层覆盖补丁：
+>
+> ```powershell
+> dsh --profile web --patch "$env:USERPROFILE\.dsh\profiles\web\node_modules\dsh2vs\soft-fail.yml"
+> ```
+>
+> （这个文件从 `dsh2vs@0.1.2` 起随 npm 包一起装；0.1.1 及更早没有它）或者把
+> [soft-fail.yml](soft-fail.yml) 里那段贴进 profile 的 `cordis.patch.yml`——两种方式等价。软失败之后
+> `mcp__vs__*` 会缺席（日志里仍有告警），直到把桥跑起来再重启会话。
 
 ### 确认桥活着
 

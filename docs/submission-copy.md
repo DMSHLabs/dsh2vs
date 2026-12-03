@@ -168,8 +168,8 @@ Publishing uses `mcp-publisher login github` (interactive device flow) — no PA
 
 - [x] npm 描述、locale（插件中心卡片）、server.json、两个 README 都已带上声明
 - [x] `server.json` 通过官方 API 校验（描述压到 92 字符，上限 100）
-- [ ] **发布 npm 0.1.1** —— 本地 token 已失效（401），需重新授权。命令见下
-- [ ] dsh-plugin.org 下一轮扫描后确认收录（目前仍是 404）
+- [x] **发布 npm 0.1.1** —— 已发布（`npm view dsh2vs version` → `0.1.1`）
+- [x] dsh-plugin.org 已收录（2026-10-29）：<https://dsh-plugin.org/zh/plugins/aaalzk/dsh2vs>
 - [ ] MCP Registry 发布 —— 需先补 stdio 传输 + MCPB 产物 + 真 sha256，且需你插 security key
 
 ### 发布 0.1.1（需要你在场）

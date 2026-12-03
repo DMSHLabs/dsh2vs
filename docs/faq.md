@@ -57,6 +57,28 @@ Windows SDK 里没装 Debugging Tools。装的时候勾「Debugging Tools for Wi
 **12. GitHub 上不去**
 用镜像：`git clone https://gh.223456.xyz/github.com/aaalzk/dsh2vs.git`。
 
+**13. 升级到 DSH 0.2.2 还需要改什么吗**
+不用改。插件是纯配置型 bundle，只插一行内置的 `@deepseek-ai/dsh-mcp-client`，不声明 `engines.dsh`、
+也没有 `@deepseek-ai/dsh-*` peer 依赖——DSH 的兼容性闸门（0.2.x 一直有）只拦「声明了版本要求且不匹配」的
+插件，对没声明的包没有约束。0.2.2 与本插件相关的唯一新增是可选字段 `dsh.bundle.platforms`（不写＝全平台
+放行），我们没写。实测 `0.2.2-rc.1` 与 `0.2.1-rc.5` 都能正常组合出 `dsh2vs` 行；升级 DSH 后只要桥还在跑，
+重启会话工具就在。反过来，若你另装了声明了 peer 的第三方插件被闸门拦下，启动时会打印包名与版本，
+按提示升级，或在 profile 的 `compatibility.json` 里加精确版本豁免。
+
+**14. 沙箱 / CI 里 DSH 起不来，或不想让桥没起时阻塞启动**
+默认 `failOnStartupError: true` 是刻意的：桥没起来就明确报错，而不是静默丢工具。代价是桥不可用时整个
+profile 起不来（dsh.so 的自动化冒烟测试就是这样判我们 L5 失败的——它没有桥）。要放宽就用仓库根目录的
+`soft-fail.yml` 覆盖补丁：
+
+```powershell
+dsh --profile web --patch "$env:USERPROFILE\.dsh\profiles\web\node_modules\dsh2vs\soft-fail.yml"
+```
+
+或把该文件里那段贴进 profile 自己的 `cordis.patch.yml`。软失败之后 `mcp__vs__*` 会缺席（日志里仍有告警），
+直到桥起来再重启会话；正式使用时仍建议保持默认的硬失败。
+
+> 该文件从 `dsh2vs@0.1.2` 起随 npm 包安装；0.1.1 及更早的版本里没有，按上面的手贴方式处理即可。
+
 
 ---
 

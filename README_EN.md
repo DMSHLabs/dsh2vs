@@ -3,6 +3,8 @@
 **[English](README_EN.md) · [中文](README.md)**
 
 [![npm version](https://img.shields.io/npm/v/dsh2vs.svg)](https://www.npmjs.com/package/dsh2vs)
+[![Listed on dsh-plugin.org](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/plugins/aaalzk/dsh2vs)
+[![dsh.so risk](https://cdn.dsh.so/badge/dsh2vs.svg)](https://www.dsh.so/artifact/dsh2vs/?ref=badge)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Let your AI assistant (DSH, or any MCP client) actually drive a Visual Studio C++ project: load it, build it, set breakpoints, and read crash reports.**
@@ -47,7 +49,7 @@ Download `dsh2vs-win-x64.zip` from [Releases](https://github.com/aaalzk/dsh2vs/r
 .\Dsh2Vs.Server.exe --Dsh2Vs:WorkspaceRoot=D:\Projects\YourCppRepo
 ```
 
-**B. From source (only if you plan to change the code)**
+**B. From source (only if you plan to change the code — this is the path that needs the .NET 9 SDK)**
 
 ```powershell
 git clone https://github.com/aaalzk/dsh2vs.git
@@ -68,6 +70,10 @@ In stdio mode stdout carries only the MCP protocol; all logging goes to stderr.
 
 ### Step 2: connect DSH
 
+dsh2vs is listed in the [DSH Plugin marketplace](https://dsh-plugin.org/plugins/aaalzk/dsh2vs) (listed 2026-10-29),
+and it is also searchable in DSH's own plugin hub. Both routes install the same npm package, with the same command
+the listing shows:
+
 ```powershell
 dsh plugin --profile web add dsh2vs
 ```
@@ -78,6 +84,30 @@ dsh plugin --profile web add dsh2vs
 
 > ⚠️ Plugin installed but bridge not running → DSH reports a **loud error** (`failOnStartupError: true`),
 > it does not silently drop tools. So: confirm `healthz` says `ok` *before* installing the plugin.
+
+> ⚠️ If you previously configured an MCP server named `vs`, remove that entry before installing — two
+> servers under the same name will race for the same tool calls.
+
+> **DSH version**: dsh2vs is a config-only bundle — it inserts one built-in `@deepseek-ai/dsh-mcp-client`
+> row and calls no DSH plugin API. DSH's compatibility gate (present since 0.2.x) only inspects what a
+> plugin declares: `engines.dsh` and `@deepseek-ai/dsh-*` peers. dsh2vs declares neither, so no version can
+> block it; 0.2.2's one new bundle-related field, the optional `dsh.bundle.platforms`, is not used here
+> (omitting it admits every platform). Verified composing cleanly on `dsh 0.2.2-rc.1` (npm `next`) and
+> `0.2.1-rc.5` (`latest`): `dsh --profile web --dump-config` prints the `dsh2vs` row with no skipped-bundle
+> warning. Whether the tools appear still depends only on the .NET bridge running.
+
+> **Opt-in: do not block boot when the bridge is down.** The shipped bundle sets
+> `failOnStartupError: true`, so a missing bridge is a loud error rather than silent tool loss. If you
+> need the profile to boot anyway — CI, a sandbox, a machine without the bridge yet — apply the overlay:
+>
+> ```powershell
+> dsh --profile web --patch "$env:USERPROFILE\.dsh\profiles\web\node_modules\dsh2vs\soft-fail.yml"
+> ```
+>
+> (That file ships with the npm package from `dsh2vs@0.1.2` on.) Or paste the block from
+> [soft-fail.yml](soft-fail.yml) into the profile's `cordis.patch.yml` — both do the same thing. After a
+> soft failure the `mcp__vs__*` tools stay missing (warnings still go to the log) until the bridge runs
+> and the session is restarted.
 
 ### Confirm the bridge is alive
 

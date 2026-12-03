@@ -1,6 +1,6 @@
 {
   "name": "dsh2vs",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Unofficial, independent third-party plugin (not affiliated with DeepSeek AI or Microsoft). Build and debug Visual Studio C++ projects via MSBuild + cdb — no VSIX, no running Visual Studio.",
   "license": "MIT",
   "type": "module",
@@ -12,6 +12,7 @@
   "files": [
     "index.js",
     "cordis.patch.yml",
+    "soft-fail.yml",
     "locale/*.json",
     "icon.svg"
   ],
