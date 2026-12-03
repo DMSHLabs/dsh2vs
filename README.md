@@ -1,4 +1,4 @@
-﻿# dsh2vs
+# dsh2vs
 
 **[中文](README.md) · [English](README_EN.md)**
 
@@ -58,7 +58,7 @@ cd dsh2vs; dotnet build
 
 **C. MCPB 单文件包（给 Claude Desktop 等支持 MCPB 的客户端）**
 
-从 [Releases](https://github.com/aaalzk/dsh2vs/releases) 下载 `dsh2vs-0.1.0.mcpb`（自带 .NET 9 运行时，约 43 MB），
+从 [Releases](https://github.com/aaalzk/dsh2vs/releases) 下载 `dsh2vs-0.1.2.mcpb`（自带 .NET 9 运行时，约 43 MB），
 直接用 Claude Desktop 打开即可；或解压后手动以 stdio 模式启动：
 
 ```powershell
@@ -110,7 +110,7 @@ dsh plugin --profile web add dsh2vs
 ```
 
 ```json
-{"status":"ok","name":"dsh2vs","version":"0.1.0","msbuild":"...MSBuild.exe"}
+{"status":"ok","name":"dsh2vs","version":"0.1.2","msbuild":"...MSBuild.exe"}
 ```
 
 > `status` 是 `degraded` 说明没找到 MSBuild —— 见[常见问题](docs/faq.md)。

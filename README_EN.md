@@ -1,4 +1,4 @@
-﻿# dsh2vs
+# dsh2vs
 
 **[English](README_EN.md) · [中文](README.md)**
 
@@ -59,7 +59,7 @@ cd dsh2vs; dotnet build
 
 **C. MCPB single-file bundle (for Claude Desktop and other MCPB-aware clients)**
 
-Download `dsh2vs-0.1.0.mcpb` from [Releases](https://github.com/aaalzk/dsh2vs/releases) (bundles the .NET 9 runtime, ~43 MB)
+Download `dsh2vs-0.1.2.mcpb` from [Releases](https://github.com/aaalzk/dsh2vs/releases) (bundles the .NET 9 runtime, ~43 MB)
 and open it with Claude Desktop, or unzip and run it in stdio mode yourself:
 
 ```powershell

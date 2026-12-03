@@ -7,13 +7,13 @@
     "url": "https://github.com/aaalzk/dsh2vs",
     "source": "github"
   },
-  "version": "0.1.0",
+  "version": "0.1.2",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/aaalzk/dsh2vs/releases/download/v0.1.0/dsh2vs-0.1.0.mcpb",
-      "fileSha256": "47746eb03485002c98e4acbe3e3969aa8bbed85e2fb3d83d6de315b1eac2fd58",
-      "version": "0.1.0",
+      "identifier": "https://github.com/aaalzk/dsh2vs/releases/download/v0.1.2/dsh2vs-0.1.2.mcpb",
+      "fileSha256": "e2eb58d3b7e9a9ac223bac161cd344b1b6c6fe31121bc18b2b8fa18b7e48c381",
+      "version": "0.1.2",
       "transport": {
         "type": "streamable-http",
         "url": "http://127.0.0.1:8790/mcp"
