@@ -205,3 +205,5 @@ git clone https://gh.223456.xyz/github.com/<任意仓库>.git
 
 支持 `git clone` / `git ls-remote` / raw 文件下载；**网页浏览不支持**（会返回 400），看网页请走原站。
 
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
+

@@ -209,3 +209,5 @@ git clone https://gh.223456.xyz/github.com/<any-repo>.git
 
 Supports `git clone` / `git ls-remote` / raw file download. **Browsing web pages is not supported** (returns 400) — use github.com for that.
 
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
+
